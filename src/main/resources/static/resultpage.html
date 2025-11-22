@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Result Sheet</title>
+    <style>
+
+        #body { 
+        font-family: Arial, sans-serif; 
+        background: #f4f6f9;
+         text-align: center;
+          padding: 50px; 
+          }
+        #input
+         { 
+         padding: 10px; 
+         font-size: 
+         16px; border: 
+         2px solid #007bff;
+          border-radius: 6px; 
+         }
+        #button
+          { 
+         padding: 10px 20px; 
+         font-size: 16px;
+          background: #007bff;
+          color: white;
+          border: none;
+           border-radius: 6px; 
+           cursor: pointer; 
+           }
+        #button:hover 
+        { 
+        background: #0056b3;
+         }
+ 
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 70%;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 12px rgba(0,0,0,0.2);
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .student-info {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #f9fbff;
+        }
+
+        .student-info p {
+            margin: 6px 0;
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #003366;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+
+        .pass { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+
+        .summary-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f6fc;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+<div id="body">
+<h2>Check Your Results</h2>
+    <form action="resultpage.html" method="get">
+        <input id="input" type="text" name="id" placeholder="Enter Roll Number" required>
+        <button id="button" type="submit">Submit</button>
+    </form>
+    </div>
+    <div class="container">
+        <h2>UNIVERSITY OF Riz</h2>
+        <h3>Semester Marks Memo</h3>
+
+        <div class="student-info" id="student-details"></div>
+
+        <table id="result-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+        </table>
+
+        <div class="summary-box" id="summary"></div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+        const tbody = document.getElementById("result-body");
+        const details = document.getElementById("student-details");
+        const summary = document.getElementById("summary");
+
+        if (id) {
+            fetch(`http://localhost:8080/getstudents?id=${id}`)
+                .then(response => response.json())
+                .then(user => {
+                    if (!user || !user.id) {
+                        tbody.innerHTML = "<tr><td colspan='3'>No results found</td></tr>";
+                        return;
+                    }
+
+                    // Student details box
+                    details.innerHTML = `
+                        <p><strong>UID:</strong> ${user.id}</p>
+                        <p><strong>Name:</strong> ${user.name}</p>
+                        <p><strong>Date of Birth:</strong> ${user.dob}</p>
+                    `;
+
+                    // Subjects & marks
+                    const subjects = [
+                        { name: "Subject 1", marks: user.sub1 },
+                        { name: "Subject 2", marks: user.sub2 },
+                        { name: "Subject 3", marks: user.sub3 },
+                        { name: "Subject 4", marks: user.sub4 },
+                        { name: "Subject 5", marks: user.sub5 },
+                        { name: "Subject 6", marks: user.sub6 }
+                    ];
+
+                    let total = 0;
+                    let failFlag = false;
+                    let rows = "";
+
+                    subjects.forEach(sub => {
+                        const status = sub.marks >= 26 ? "P" : "F";
+                        if (status === "F") failFlag = true;
+
+                        total += Number(sub.marks);
+
+                        rows += `
+                            <tr>
+                                <td>${sub.name}</td>
+                                <td>${sub.marks}</td>
+                                <td class="${status === 'P' ? 'pass' : 'fail'}">${status}</td>
+                            </tr>
+                        `;
+                    });
+
+                    tbody.innerHTML = rows;
+
+                    // CGPA calculation (simple formula)
+                    const cgpa = (total / 600) * 10;
+                    const finalResult = failFlag ? "FAIL" : "PASS";
+
+                    summary.innerHTML = `
+                        <p><strong>Total Marks:</strong> ${total} / 600</p>
+                        <p><strong>CGPA:</strong> ${cgpa.toFixed(2)}</p>
+                        <p><strong>Overall Result:</strong> 
+                            <span class="${failFlag ? 'fail' : 'pass'}">${finalResult}</span>
+                        </p>
+                    `;
+                })
+                .catch(err => {
+                    console.error("Error fetching results:", err);
+                    tbody.innerHTML = "<tr><td colspan='3'>Error loading results</td></tr>";
+                });
+        } else {
+            tbody.innerHTML = "<tr><td colspan='3'>No ID Provided</td></tr>";
+        }
+    </script>
+
+</body>
+</html>

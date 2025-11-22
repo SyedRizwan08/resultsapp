@@ -9,5 +9,6 @@ public class ResultsappApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ResultsappApplication.class, args);
 	}
+	
 
 }

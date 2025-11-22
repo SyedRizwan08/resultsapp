@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enter Roll Number</title>
+    <style>
+        #body { 
+        font-family: Arial, sans-serif; 
+        background: #f4f6f9;
+         text-align: center;
+          padding: 50px; 
+          }
+        #input
+         { 
+         padding: 10px; 
+         font-size: 
+         16px; border: 
+         2px solid #007bff;
+          border-radius: 6px; 
+         }
+        #button
+          { 
+         padding: 10px 20px; 
+         font-size: 16px;
+          background: #007bff;
+          color: white;
+          border: none;
+           border-radius: 6px; 
+           cursor: pointer; 
+           }
+        #button:hover 
+        { 
+        background: #0056b3;
+         }
+    </style>
+</head>
+<body id="body">
+    <h2>Check Your Results</h2>
+    <form action="resultpage.html" method="get">
+        <input id="input" type="text" name="id" placeholder="Enter Roll Number" required>
+        <button id="button" type="submit">Submit</button>
+    </form>
+</body>
+</html>
